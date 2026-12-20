@@ -1,44 +1,9 @@
-from std.utils.variant import Variant
 from termctl.terminal.tty import TTY, Mode
 from termctl.event.read import EventReader
 from termctl.event.event import Event, KeyCode, KeyEvent
 import mog
 from mog import Position, Profile, join_vertical, join_horizontal
 from banjo.app import Program
-
-
-@fieldwise_init
-struct Exit(TrivialRegisterPassable):
-    pass
-
-
-@fieldwise_init
-struct Start(TrivialRegisterPassable, Writable):
-    pass
-
-
-@fieldwise_init
-struct Restart(TrivialRegisterPassable, Writable):
-    pass
-
-
-@fieldwise_init
-struct Step(TrivialRegisterPassable, Writable):
-    pass
-
-
-@fieldwise_init
-struct Spin(TrivialRegisterPassable, Writable):
-    """Advances the loading indicator one frame."""
-
-    pass
-
-
-@fieldwise_init
-struct Loaded(TrivialRegisterPassable, Writable):
-    """A background task's result, on its way into the model."""
-
-    var best: Int
 
 
 @fieldwise_init
@@ -73,15 +38,18 @@ struct Phase(TrivialRegisterPassable, Equatable, Writable):
     comptime WON = Self(3)
 
 
-@fieldwise_init
-struct Msg(ImplicitlyCopyable):
-    var value: Variant[KeyEvent, Exit, Start, Restart, Step, Spin, Loaded, Direction]
+union Msg(ImplicitlyCopyable):
+    """Everything this app can be told."""
 
-    def isa[T: Copyable](self) -> Bool:
-        return self.value.isa[T]()
-
-    def __getitem_param__[T: Copyable](ref self) -> ref[origin_of(self.value)._get_owned_interior["value"]] T:
-        return self.value[T]
+    case exit()
+    case start()
+    case restart()
+    case step()
+    case spin()
+    """Advances the loading indicator one frame."""
+    case loaded(Int)
+    """A background task's result, the best score, on its way into the model."""
+    case turn(Direction)
 
 
 def handle_event(event: Event) raises -> Optional[Msg]:
@@ -99,31 +67,31 @@ def handle_event(event: Event) raises -> Optional[Msg]:
             pass
     if ch.byte_length() > 0:
         if ch == "q" or ch == "Q":
-            return Msg(Exit())
+            return Msg.exit()
         elif ch == "r" or ch == "R":
-            return Msg(Restart())
+            return Msg.restart()
         elif ch == " " or ch == "\r":
-            return Msg(Start())
+            return Msg.start()
         elif ch == "w" or ch == "W" or ch == "k" or ch == "K":
-            return Msg(Direction.UP)
+            return Msg.turn(Direction.UP)
         elif ch == "s" or ch == "S" or ch == "j" or ch == "J":
-            return Msg(Direction.DOWN)
+            return Msg.turn(Direction.DOWN)
         elif ch == "a" or ch == "A" or ch == "h" or ch == "H":
-            return Msg(Direction.LEFT)
+            return Msg.turn(Direction.LEFT)
         elif ch == "d" or ch == "D" or ch == "l" or ch == "L":
-            return Msg(Direction.RIGHT)
+            return Msg.turn(Direction.RIGHT)
         return
 
-    if key.code == KeyCode.up:
-        return Msg(Direction.UP)
-    elif key.code == KeyCode.down:
-        return Msg(Direction.DOWN)
-    elif key.code == KeyCode.left:
-        return Msg(Direction.LEFT)
-    elif key.code == KeyCode.right:
-        return Msg(Direction.RIGHT)
-    elif key.code == KeyCode.enter:
-        return Msg(Start())
+    if key.code == KeyCode.up():
+        return Msg.turn(Direction.UP)
+    elif key.code == KeyCode.down():
+        return Msg.turn(Direction.DOWN)
+    elif key.code == KeyCode.left():
+        return Msg.turn(Direction.LEFT)
+    elif key.code == KeyCode.right():
+        return Msg.turn(Direction.RIGHT)
+    elif key.code == KeyCode.enter():
+        return Msg.start()
 
     return
 
@@ -241,13 +209,13 @@ struct Model(Program):
         """
         if tag == STEP_TIMER:
             if self.phase == Phase.RUNNING:
-                return Msg(Step())
+                return Msg.step()
             return None
 
         if tag == SPIN_TIMER:
             if self.best:
                 return None
-            return Msg(Spin())
+            return Msg.spin()
 
         return None
 
@@ -260,7 +228,7 @@ struct Model(Program):
         Returns:
             The message carrying it into the model.
         """
-        return Msg(Loaded(value))
+        return Msg.loaded(value)
 
     def is_done(self) -> Bool:
         """Reports whether the game has been quit.
@@ -348,42 +316,28 @@ struct Model(Program):
             self.place_food()
 
     def update(mut self, msg: Msg) raises -> Optional[Msg]:
-        if msg.isa[Exit]():
-            self.done = True
-            return
-
-        if msg.isa[Restart]():
-            self.reset_board()
-            self.phase = Phase.RUNNING
-            return
-
-        if msg.isa[Start]():
-            if self.phase == Phase.START or self.phase == Phase.GAME_OVER or self.phase == Phase.WON:
+        match msg:
+            case .exit():
+                self.done = True
+            case .restart():
                 self.reset_board()
                 self.phase = Phase.RUNNING
-            return
-
-        if msg.isa[Direction]():
-            ref wanted = msg[Direction]
-            if self.phase == Phase.RUNNING and not self.snake.direction.is_opposite(wanted):
-                self.snake.next_direction = wanted
-            # The turn lands on the next tick. Stepping here instead would tie
-            # the snake's speed to how fast the player presses keys.
-            return
-
-        if msg.isa[Step]():
-            self.advance_snake()
-            return
-
-        if msg.isa[Spin]():
-            self.spin += 1
-            return
-
-        if msg.isa[Loaded]():
-            self.best = msg[Loaded].best
-            return
-
-        return
+            case .start():
+                if self.phase == Phase.START or self.phase == Phase.GAME_OVER or self.phase == Phase.WON:
+                    self.reset_board()
+                    self.phase = Phase.RUNNING
+            case .turn(wanted):
+                # The turn lands on the next tick. Stepping here instead would tie
+                # the snake's speed to how fast the player presses keys.
+                if self.phase == Phase.RUNNING and not self.snake.direction.is_opposite(wanted):
+                    self.snake.next_direction = wanted
+            case .step():
+                self.advance_snake()
+            case .spin():
+                self.spin += 1
+            case .loaded(best):
+                self.best = best
+        return None
 
     def board_cell(self, x: Int, y: Int) -> String:
         var p = Point(x, y)

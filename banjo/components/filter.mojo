@@ -46,7 +46,7 @@ def _lowered(byte: Byte) -> Byte:
     return byte
 
 
-def _same_folded(left: ImmStringSpan, right: ImmStringSpan) -> Bool:
+def _same_folded(left: StringSpan, right: StringSpan) -> Bool:
     """Compares two grapheme clusters, ignoring ASCII case.
 
     Comparing in place rather than folding whole strings first is what keeps
@@ -70,7 +70,7 @@ def _same_folded(left: ImmStringSpan, right: ImmStringSpan) -> Bool:
     return left == right
 
 
-def _is_word_boundary(previous: ImmStringSpan) -> Bool:
+def _is_word_boundary(previous: StringSpan) -> Bool:
     """Reports whether a character following `previous` starts a word.
 
     Args:
@@ -98,7 +98,7 @@ struct Match(Copyable):
     """
 
 
-def find(pattern: ImmStringSpan, target: ImmStringSpan) -> Optional[Match]:
+def find(pattern: StringSpan, target: StringSpan) -> Optional[Match]:
     """Matches a pattern against one target.
 
     An empty pattern matches everything with a score of zero, which lets a
@@ -114,7 +114,7 @@ def find(pattern: ImmStringSpan, target: ImmStringSpan) -> Optional[Match]:
     return _find(pattern.graphemes(), target)
 
 
-def _find[origin: ImmOrigin, //](var needle: GraphemeSliceIter[origin], target: ImmStringSpan) -> Optional[Match]:
+def _find[origin: ImmOrigin, //](var needle: GraphemeSliceIter[origin], target: StringSpan) -> Optional[Match]:
     """Matches a prepared pattern against one target.
 
     Takes the iterator by value, so matching walks a copy and the caller's own
@@ -174,7 +174,7 @@ def _find[origin: ImmOrigin, //](var needle: GraphemeSliceIter[origin], target: 
     return Match(0, score, matched^)
 
 
-def rank(pattern: ImmStringSpan, targets: List[String]) -> List[Match]:
+def rank(pattern: StringSpan, targets: List[String]) -> List[Match]:
     """Matches a pattern against every target, best first.
 
     Ties keep the original order, so an empty pattern returns the targets

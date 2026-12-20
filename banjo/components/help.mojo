@@ -72,7 +72,7 @@ struct HelpView(Copyable):
         self.ellipsis = "…"
         self.styles = HelpStyles()
 
-    def _styled(self, style: Optional[mog.Style], text: ImmStringSpan) raises -> String:
+    def _styled(self, style: Optional[mog.Style], text: StringSpan) raises -> String:
         """Applies a style if one is set.
 
         Args:

@@ -6,19 +6,19 @@ from banjo.components.key import Binding, Help, matches, press
 
 
 def _binding() raises -> Binding:
-    return Binding([press(KeyCode.from_string("k")), press(KeyCode.up)], Help("up/k", "move up"))
+    return Binding([press(KeyCode.from_string("k")), press(KeyCode.up())], Help("up/k", "move up"))
 
 
 def test_matches_any_bound_key() raises:
     var b = _binding()
     assert_true(matches(KeyEvent(KeyCode.from_string("k"), KeyModifiers.NONE), b))
-    assert_true(matches(KeyEvent(KeyCode.up, KeyModifiers.NONE), b))
+    assert_true(matches(KeyEvent(KeyCode.up(), KeyModifiers.NONE), b))
 
 
 def test_ignores_unbound_key() raises:
     var b = _binding()
     assert_false(matches(KeyEvent(KeyCode.from_string("j"), KeyModifiers.NONE), b))
-    assert_false(matches(KeyEvent(KeyCode.down, KeyModifiers.NONE), b))
+    assert_false(matches(KeyEvent(KeyCode.down(), KeyModifiers.NONE), b))
 
 
 def test_modifiers_must_agree() raises:

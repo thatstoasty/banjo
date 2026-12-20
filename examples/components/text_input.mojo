@@ -71,11 +71,11 @@ struct Model(Program):
         self.focus_narrow = False
         self.help = HelpView(width=76)
         self.bindings = [
-            Binding(keys=[press(KeyCode.tab)], help=Help("tab", "switch field")),
+            Binding(keys=[press(KeyCode.tab())], help=Help("tab", "switch field")),
             self.name.keymap.left.copy(),
             self.name.keymap.right.copy(),
             self.name.keymap.clear.copy(),
-            Binding(keys=[press(KeyCode.esc)], help=Help("esc", "quit")),
+            Binding(keys=[press(KeyCode.esc())], help=Help("esc", "quit")),
         ]
         self.done = False
 
@@ -97,11 +97,11 @@ struct Model(Program):
             return None
 
         var key = msg[KeyEvent]
-        if key.code == KeyCode.esc:
+        if key.code == KeyCode.esc():
             self.done = True
             return None
 
-        if key.code == KeyCode.tab:
+        if key.code == KeyCode.tab():
             self.focus_narrow = not self.focus_narrow
             return None
 

@@ -83,12 +83,12 @@ struct KeyMap(Copyable):
 
     def __init__(out self):
         """Creates the default bindings."""
-        self.up = Binding(keys=[press(KeyCode.up), press(KeyCode.from_string("k"))], help=Help("up/k", "up"))
-        self.down = Binding(keys=[press(KeyCode.down), press(KeyCode.from_string("j"))], help=Help("down/j", "down"))
-        self.page_up = Binding(keys=[press(KeyCode.page_up), press(KeyCode.from_string("b"))], help=Help("pgup/b", "page up"))
-        self.page_down = Binding(keys=[press(KeyCode.page_down), press(KeyCode.from_string("f"))], help=Help("pgdn/f", "page down"))
-        self.first = Binding(keys=[press(KeyCode.home), press(KeyCode.from_string("g"))], help=Help("home/g", "go to start"))
-        self.last = Binding(keys=[press(KeyCode.end), press(KeyCode.from_string("G"))], help=Help("end/G", "go to end"))
+        self.up = Binding(keys=[press(KeyCode.up()), press(KeyCode.from_string("k"))], help=Help("up/k", "up"))
+        self.down = Binding(keys=[press(KeyCode.down()), press(KeyCode.from_string("j"))], help=Help("down/j", "down"))
+        self.page_up = Binding(keys=[press(KeyCode.page_up()), press(KeyCode.from_string("b"))], help=Help("pgup/b", "page up"))
+        self.page_down = Binding(keys=[press(KeyCode.page_down()), press(KeyCode.from_string("f"))], help=Help("pgdn/f", "page down"))
+        self.first = Binding(keys=[press(KeyCode.home()), press(KeyCode.from_string("g"))], help=Help("home/g", "go to start"))
+        self.last = Binding(keys=[press(KeyCode.end()), press(KeyCode.from_string("G"))], help=Help("end/G", "go to end"))
 
 
 struct Table(Copyable):
@@ -234,7 +234,7 @@ struct Table(Copyable):
         if state.offset < 0:
             state.offset = 0
 
-    def _write_cell(self, mut out: String, text: ImmStringSpan, width: Int) raises:
+    def _write_cell(self, mut out: String, text: StringSpan, width: Int) raises:
         """Writes one cell's text, truncated or padded to its column.
 
         Args:

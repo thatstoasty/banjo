@@ -186,12 +186,12 @@ struct Model(Program):
         var key = msg[KeyEvent]
 
         if self.filtering:
-            if key.code == KeyCode.esc:
+            if key.code == KeyCode.esc():
                 self.filtering = False
                 self.filter_input.reset()
                 self.rebuild()
                 return None
-            if key.code == KeyCode.enter:
+            if key.code == KeyCode.enter():
                 self.filtering = False
                 return None
             if self.filter_input.update(key):

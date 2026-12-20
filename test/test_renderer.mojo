@@ -29,16 +29,16 @@ def _rendered_at(frames: List[String], width: UInt16, height: UInt16) raises -> 
     """
     var path = String("/tmp/banjo_test_renderer_sized.txt")
     var handle = open(path, "w")
-    var renderer = Renderer(RawFileDescriptor(Int32(handle._get_raw_fd())), 60)
+    var renderer = Renderer(handle._get_raw_fd(), 60)
     renderer.width = width
     renderer.height = height
     for ref frame in frames:
         renderer.write(frame)
-    handle.close()
+    handle^.close()
 
     var reader = open(path, "r")
     var out = reader.read()
-    reader.close()
+    reader^.close()
     return out^
 
 
@@ -60,14 +60,14 @@ def _rendered(frames: List[String]) raises -> String:
     """
     var path = String("/tmp/banjo_test_renderer.txt")
     var handle = open(path, "w")
-    var renderer = Renderer(RawFileDescriptor(Int32(handle._get_raw_fd())), 60)
+    var renderer = Renderer(handle._get_raw_fd(), 60)
     for ref frame in frames:
         renderer.write(frame)
-    handle.close()
+    handle^.close()
 
     var reader = open(path, "r")
     var out = reader.read()
-    reader.close()
+    reader^.close()
     return out^
 
 
@@ -88,8 +88,8 @@ def test_shorter_frame_clears_before_the_next_write() raises:
     var out = _rendered(frames)
 
     # The clear must follow the shorter text, not precede it.
-    var at = out.find("done")
-    assert_true(at >= 0)
+    guard case .some(at) = out.find("done") else:
+        raise Error("the second frame was never written")
     assert_true(CLEAR_TO_EOL in String(out[byte=at:]))
 
 
@@ -124,13 +124,13 @@ def test_a_file_is_not_a_terminal() raises:
     # guess, which is what keeps truncation off when the size is unknown.
     var path = String("/tmp/banjo_test_renderer_notty.txt")
     var handle = open(path, "w")
-    var renderer = Renderer(RawFileDescriptor(Int32(handle._get_raw_fd())), 60)
+    var renderer = Renderer(handle._get_raw_fd(), 60)
 
     assert_equal(renderer.width, 0)
     assert_false(renderer.refresh_size())
     assert_equal(renderer.width, 0)
     assert_equal(renderer.height, 0)
-    handle.close()
+    handle^.close()
 
 
 def test_long_lines_are_truncated_to_the_width() raises:

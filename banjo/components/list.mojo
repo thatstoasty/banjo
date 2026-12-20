@@ -231,12 +231,12 @@ struct KeyMap(Copyable):
 
     def __init__(out self):
         """Creates the default bindings."""
-        self.up = Binding(help=Help("up/k", "up"), keys=[press(KeyCode.up), press(KeyCode.from_string("k"))])
-        self.down = Binding(help=Help("down/j", "down"), keys=[press(KeyCode.down), press(KeyCode.from_string("j"))])
-        self.page_up = Binding(help=Help("pgup/b", "page up"), keys=[press(KeyCode.page_up), press(KeyCode.from_string("b"))])
-        self.page_down = Binding(help=Help("pgdn/f", "page down"), keys=[press(KeyCode.page_down), press(KeyCode.from_string("f"))])
-        self.first = Binding(help=Help("home/g", "go to start"), keys=[press(KeyCode.home), press(KeyCode.from_string("g"))])
-        self.last = Binding(help=Help("end/G", "go to end"), keys=[press(KeyCode.end), press(KeyCode.from_string("G"))])
+        self.up = Binding(help=Help("up/k", "up"), keys=[press(KeyCode.up()), press(KeyCode.from_string("k"))])
+        self.down = Binding(help=Help("down/j", "down"), keys=[press(KeyCode.down()), press(KeyCode.from_string("j"))])
+        self.page_up = Binding(help=Help("pgup/b", "page up"), keys=[press(KeyCode.page_up()), press(KeyCode.from_string("b"))])
+        self.page_down = Binding(help=Help("pgdn/f", "page down"), keys=[press(KeyCode.page_down()), press(KeyCode.from_string("f"))])
+        self.first = Binding(help=Help("home/g", "go to start"), keys=[press(KeyCode.home()), press(KeyCode.from_string("g"))])
+        self.last = Binding(help=Help("end/G", "go to end"), keys=[press(KeyCode.end()), press(KeyCode.from_string("G"))])
 
 
 struct ListView(Copyable):
@@ -516,7 +516,7 @@ struct ListView(Copyable):
 
         return out^
 
-    def _write_row(self, mut out: String, body: ImmStringSpan, blank: ImmStringSpan, is_selected: Bool):
+    def _write_row(self, mut out: String, body: StringSpan, blank: StringSpan, is_selected: Bool):
         """Writes one item's body, prefixed with the highlight symbol.
 
         Takes the body as a span so that the caller can pass either an item's

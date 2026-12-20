@@ -204,7 +204,7 @@ struct Runtime[P: Program, T: Selector]:
             Error: If the terminal cannot be opened for reading.
         """
         self.reader = EventReader[Self.T](selector^)
-        self.renderer = Renderer(stdout, Int(fps))
+        self.renderer = Renderer(stdout._value, Int(fps))
         self.frames = Ticker(fps)
         self.timers = List[Timer]()
         self.box = Mailbox[Int]()

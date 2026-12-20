@@ -201,16 +201,16 @@ def test_keys_move_the_selection() raises:
     var t = _table(10)
     var state = TableState()
 
-    assert_true(t.update(_key(KeyCode.down), state, 3))
+    assert_true(t.update(_key(KeyCode.down()), state, 3))
     assert_equal(state.selected.value(), 0)
     assert_true(t.update(_key(KeyCode.from_string("j")), state, 3))
     assert_equal(state.selected.value(), 1)
-    assert_true(t.update(_key(KeyCode.up), state, 3))
+    assert_true(t.update(_key(KeyCode.up()), state, 3))
     assert_equal(state.selected.value(), 0)
 
-    assert_true(t.update(_key(KeyCode.end), state, 3))
+    assert_true(t.update(_key(KeyCode.end()), state, 3))
     assert_equal(state.selected.value(), 9)
-    assert_true(t.update(_key(KeyCode.home), state, 3))
+    assert_true(t.update(_key(KeyCode.home()), state, 3))
     assert_equal(state.selected.value(), 0)
 
 
@@ -218,7 +218,7 @@ def test_page_down_moves_by_a_screenful() raises:
     var t = _table(10)
     var state = TableState()
     state.select(0)
-    assert_true(t.update(_key(KeyCode.page_down), state, 3))
+    assert_true(t.update(_key(KeyCode.page_down()), state, 3))
     assert_equal(state.selected.value(), 3)
 
 

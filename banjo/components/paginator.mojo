@@ -46,11 +46,11 @@ struct KeyMap(Copyable):
     def __init__(out self):
         """Creates the default bindings: h/left/pgup and l/right/pgdown."""
         self.prev_page = Binding(
-            keys=[press(KeyCode.page_up), press(KeyCode.left), press(KeyCode.from_string("h"))],
+            keys=[press(KeyCode.page_up()), press(KeyCode.left()), press(KeyCode.from_string("h"))],
             help=Help("h/left", "previous page"),
         )
         self.next_page = Binding(
-            keys=[press(KeyCode.page_down), press(KeyCode.right), press(KeyCode.from_string("l"))],
+            keys=[press(KeyCode.page_down()), press(KeyCode.right()), press(KeyCode.from_string("l"))],
             help=Help("l/right", "next page"),
         )
 
