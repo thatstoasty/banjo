@@ -11,7 +11,11 @@ repository = "https://github.com/thatstoasty/banjo"
 preview = ["pixi-build"]
 
 [tasks]
-tests = "sh -c 'find test -name \"test_*.mojo\" -exec mojo -D ASSERT=all -I . {} \\;'"
+# `xargs` runs every file and exits non-zero if any failed; `find -exec` would not.
+test_run = "sh -c 'find test -name \"test_*.mojo\" ! -name test_task.mojo -print0 | xargs -0 -n 1 mojo -D ASSERT=all -I .'"
+# Compiled, because Mojo 1.3 aborts on `TaskGroup` under `mojo run`.
+test_task = "sh -c 'd=$(mktemp -d) && mojo build -D ASSERT=all -I . test/test_task.mojo -o $d/test_task && $d/test_task; r=$?; rm -rf $d; exit $r'"
+tests = { depends-on = ["test_run", "test_task"] }
 examples = "sh -c 'find examples -name \"*.mojo\" -exec mojo -D ASSERT=all -I . {} \\;'"
 
 # Linting and Formatting
