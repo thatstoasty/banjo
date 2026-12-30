@@ -1,4 +1,4 @@
-from mist.transform.ansi import string_width
+from mist.transform.unicode import string_width
 from mist.transform import truncate
 from termctl.terminal.sgr import CSI
 from termctl.terminal.cursor import move_cursor_sequence, ERASE_DISPLAY, cursor_up_sequence

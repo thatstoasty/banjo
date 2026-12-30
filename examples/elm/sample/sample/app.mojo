@@ -1,5 +1,4 @@
 from std.time import sleep
-from std.utils.variant import Variant
 from termctl.terminal.tty import TTY, Mode
 from termctl.event.read import EventReader
 from termctl.event.event import Event, KeyCode, KeyEvent
@@ -13,35 +12,6 @@ trait MsgType(Writable, Equatable):
 
 
 @fieldwise_init
-struct Exit(TrivialRegisterPassable, MsgType):
-    pass
-
-
-@fieldwise_init
-struct Increment(TrivialRegisterPassable, MsgType):
-    pass
-
-
-@fieldwise_init
-struct Decrement(TrivialRegisterPassable, MsgType):
-    pass
-
-
-@fieldwise_init
-struct Spin(TrivialRegisterPassable, MsgType):
-    """Advances the loading indicator one frame."""
-
-    pass
-
-
-@fieldwise_init
-struct Loaded(TrivialRegisterPassable, MsgType):
-    """A background task's result, on its way into the model."""
-
-    var session: Int
-
-
-@fieldwise_init
 struct State(TrivialRegisterPassable, MsgType):
     var value: UInt8
     comptime START = Self(0)
@@ -49,32 +19,18 @@ struct State(TrivialRegisterPassable, MsgType):
     comptime END = Self(2)
 
 
-@fieldwise_init
-struct Msg(ImplicitlyCopyable):
-    var value: Variant[KeyEvent, Exit, Increment, Decrement, Spin, Loaded, State]
-    """Internal value representing the message. It can be one of the following types: ExitMsg, KeyMsg, FocusMsg, BlurMsg, UnknownInputByteMsg, GeneralMsg, or NoMsg."""
+union Msg(ImplicitlyCopyable):
+    """Everything this app can be told."""
 
-    def isa[T: Copyable](self) -> Bool:
-        """Checks if the message is of type T.
-
-        Parameters:
-            T: The type to check against. It must be a Movable and Copyable type.
-
-        Returns:
-            True if the message is of type T, False otherwise.
-        """
-        return self.value.isa[T]()
-
-    def __getitem_param__[T: Copyable](ref self) -> ref[origin_of(self.value)._get_owned_interior["value"]] T:
-        """Gets the value of the message as type T.
-
-        Parameters:
-            T: The type to get the value as. It must be a Movable and Copyable type.
-
-        Returns:
-            The value of the message as type T.
-        """
-        return self.value[T]
+    case key(KeyEvent)
+    case exit()
+    case increment()
+    case decrement()
+    case spin()
+    """Advances the loading indicator one frame."""
+    case loaded(Int)
+    """A background task's result, a session id, on its way into the model."""
+    case state(State)
 
 
 def handle_event(event: Event) raises -> Optional[Msg]:
@@ -90,13 +46,13 @@ def handle_event(event: Event) raises -> Optional[Msg]:
     if maybe_key:
         var key = maybe_key.value()
         if key.code == KeyCode.from_string("q"):
-            return Msg(Exit())
-        elif key.code == KeyCode.up:
-            return Msg(Decrement())
-        elif key.code == KeyCode.down:
-            return Msg(Increment())
+            return Msg.exit()
+        elif key.code == KeyCode.up():
+            return Msg.decrement()
+        elif key.code == KeyCode.down():
+            return Msg.increment()
         else:
-            return Msg(key)
+            return Msg.key(key)
     return
 
 
@@ -104,17 +60,17 @@ comptime LEFT = mog.Style(
     Profile.ansi,
     width=20,
     height=5,
-    border=mog.Border.ROUNDED,
+    border=mog.Border.rounded,
     padding=mog.Padding(1, 0),
 ).border_foreground(mog.Color(8))
-comptime RIGHT = LEFT.text_alignment(Position.CENTER)
+comptime RIGHT = LEFT.text_alignment(Position.center)
 comptime BORDER = mog.Style(
     Profile.ansi,
     width=50,
     height=5,
     padding=mog.Padding(1, 0),
-    alignment=mog.Alignment(Position.CENTER),
-    border=mog.Border.ROUNDED,
+    alignment=mog.Alignment(Position.center),
+    border=mog.Border.rounded,
 ).border_foreground(mog.Color(5))
 comptime OPTION = mog.Style(Profile.ansi, foreground=mog.Color(2))
 comptime SPIN_TIMER = 0
@@ -173,7 +129,7 @@ struct Model(Program):
             The message to apply, or None to let this tick pass.
         """
         if tag == SPIN_TIMER and not self.session:
-            return Msg(Spin())
+            return Msg.spin()
         return None
 
     def on_result(mut self, value: Int) raises -> Optional[Msg]:
@@ -185,7 +141,7 @@ struct Model(Program):
         Returns:
             The message carrying it into the model.
         """
-        return Msg(Loaded(value))
+        return Msg.loaded(value)
 
     def is_done(self) -> Bool:
         """Reports whether the app has been quit.
@@ -196,42 +152,30 @@ struct Model(Program):
         return self.done
 
     def update(mut self, msg: Msg) raises -> Optional[Msg]:
-        if msg.isa[Exit]():
-            self.done = True
-            return
-        elif msg.isa[State]():
-            if msg[State] == State.MENU:
-                self.state = State.MENU
-                return
-            elif msg[State] == State.END:
-                self.state = State.END
-                return
-        elif msg.isa[Spin]():
-            self.spin += 1
-            return
-        elif msg.isa[Loaded]():
-            self.session = msg[Loaded].session
-            return
-        elif msg.isa[KeyEvent]():
-            self.last_key = String(msg[KeyEvent])
-
-        if self.state == State.START:
-            if msg.isa[KeyEvent]() and msg[KeyEvent].code == KeyCode.enter:
-                return Msg(State.MENU)
-            return
-        elif self.state == State.MENU:
-            if msg.isa[Increment]():
-                if self.index == 0:
+        match msg:
+            case .exit():
+                self.done = True
+            case .state(state):
+                if state == State.MENU or state == State.END:
+                    self.state = state
+            case .spin():
+                self.spin += 1
+            case .loaded(session):
+                self.session = session
+            case .increment():
+                if self.state == State.MENU and self.index == 0:
                     self.index += 1
-                return
-            elif msg.isa[Decrement]():
-                if self.index == 1:
+            case .decrement():
+                if self.state == State.MENU and self.index == 1:
                     self.index -= 1
-                return
-            elif msg.isa[KeyEvent]() and msg[KeyEvent].code == KeyCode.enter:
-                return Msg(State.END)
-            return
-        return
+            case .key(key):
+                self.last_key = String(key)
+                if key.code == KeyCode.enter():
+                    if self.state == State.START:
+                        return Msg.state(State.MENU)
+                    elif self.state == State.MENU:
+                        return Msg.state(State.END)
+        return None
 
     def session_view(self) -> String:
         """Renders the session id, or the indicator while it is still loading.
@@ -256,7 +200,7 @@ struct Model(Program):
             var cursor_b: String = "> " if self.index == 1 else "  "
             var lhs = LEFT.render("Options:" + "\n" + cursor_a + "1. Option A\n" + cursor_b + "2. Option B\n")
             var rhs = RIGHT.render(String("Last Key: ", self.last_key, "\n", self.session_view()))
-            return BORDER.render(mog.join_horizontal(Position.CENTER, lhs, rhs))
+            return BORDER.render(mog.join_horizontal(Position.center, lhs, rhs))
         elif self.state == State.END:
             var option = "Option A" if self.index == 0 else "Option B"
             return BORDER.render("You selected", OPTION.render(option), "\nPress Q to quit.")

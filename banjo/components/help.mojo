@@ -14,7 +14,7 @@ var line = help.short_view([keymap.up, keymap.down, keymap.quit])
 """
 
 import mog
-from mist.transform.ansi import string_width
+from mist.transform.unicode import string_width
 
 from banjo.components.key import Binding
 
@@ -72,7 +72,7 @@ struct HelpView(Copyable):
         self.ellipsis = "…"
         self.styles = HelpStyles()
 
-    def _styled(self, style: Optional[mog.Style], text: ImmStringSpan) raises -> String:
+    def _styled(self, style: Optional[mog.Style], text: StringSpan) raises -> String:
         """Applies a style if one is set.
 
         Args:
@@ -183,7 +183,7 @@ struct HelpView(Copyable):
                 column.write_string(separator)
             column.write_string(
                 mog.join_horizontal(
-                    mog.Position.TOP,
+                    mog.Position.top,
                     self._styled(self.styles.key, "\n".join(keys)),
                     " ",
                     self._styled(self.styles.desc, "\n".join(descs)),
@@ -202,4 +202,4 @@ struct HelpView(Copyable):
 
         if len(columns) == 0:
             return String()
-        return mog.join_horizontal(mog.Position.TOP, columns)
+        return mog.join_horizontal(mog.Position.top, columns)

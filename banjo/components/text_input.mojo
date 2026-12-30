@@ -17,7 +17,7 @@ return input.view()
 """
 
 import mog
-from mist.transform.ansi import string_width
+from mist.transform.unicode import string_width
 
 from banjo.components.key import Binding, Help, matches, press
 from termctl.event.event import KeyCode, KeyEvent, KeyModifiers
@@ -44,12 +44,12 @@ struct KeyMap(Copyable):
 
     def __init__(out self):
         """Creates the default bindings."""
-        self.backspace = Binding([press(KeyCode.backspace)], Help("backspace", "delete back"))
-        self.delete = Binding([press(KeyCode.delete)], Help("delete", "delete"))
-        self.left = Binding([press(KeyCode.left)], Help("left", "left"))
-        self.right = Binding([press(KeyCode.right)], Help("right", "right"))
-        self.start = Binding([press(KeyCode.home)], Help("home", "start"))
-        self.end = Binding([press(KeyCode.end)], Help("end", "end"))
+        self.backspace = Binding([press(KeyCode.backspace())], Help("backspace", "delete back"))
+        self.delete = Binding([press(KeyCode.delete())], Help("delete", "delete"))
+        self.left = Binding([press(KeyCode.left())], Help("left", "left"))
+        self.right = Binding([press(KeyCode.right())], Help("right", "right"))
+        self.start = Binding([press(KeyCode.home())], Help("home", "start"))
+        self.end = Binding([press(KeyCode.end())], Help("end", "end"))
         self.clear = Binding([press(KeyCode.from_string("u"), KeyModifiers.CONTROL)], Help("ctrl+u", "clear"))
 
 

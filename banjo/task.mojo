@@ -102,7 +102,7 @@ struct Mailbox[T: Movable & Deinitable](Movable):
             value: The result to hand back.
         """
         self.value = value^
-        self.state.store[ordering=Ordering.RELEASE](_READY)
+        self.state.store[ordering=Ordering.release](_READY)
 
     def take(mut self) -> Optional[Self.T]:
         """Collects the posted value, if one has arrived. Called from the loop.
@@ -118,8 +118,8 @@ struct Mailbox[T: Movable & Deinitable](Movable):
         # visible; a failed attempt reads nothing, so it needs no ordering.
         var expected = _READY
         if not self.state.compare_exchange[
-            success_ordering=Ordering.ACQUIRE,
-            failure_ordering=Ordering.RELAXED,
+            success_ordering=Ordering.acquire,
+            failure_ordering=Ordering.relaxed,
         ](expected, _TAKEN):
             return None
         return self.value.take()
@@ -135,7 +135,7 @@ struct Mailbox[T: Movable & Deinitable](Movable):
         strength of it, so it only needs to become visible eventually, which
         every atomic store does.
         """
-        self.cancel_flag.store[ordering=Ordering.RELAXED](1)
+        self.cancel_flag.store[ordering=Ordering.relaxed](1)
 
     def is_cancelled(self) -> Bool:
         """Reports whether the loop has asked this task to stop.
@@ -146,4 +146,4 @@ struct Mailbox[T: Movable & Deinitable](Movable):
         Returns:
             True once the loop has called `cancel`.
         """
-        return self.cancel_flag.load[ordering=Ordering.RELAXED]() != 0
+        return self.cancel_flag.load[ordering=Ordering.relaxed]() != 0

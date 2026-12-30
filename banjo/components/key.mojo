@@ -13,8 +13,8 @@ struct KeyMap(Copyable):
     var down: Binding
 
     def __init__(out self):
-        self.up = Binding([press(KeyCode.from_string("k")), press(KeyCode.up)], Help("up/k", "move up"))
-        self.down = Binding([press(KeyCode.from_string("j")), press(KeyCode.down)], Help("down/j", "move down"))
+        self.up = Binding([press(KeyCode.from_string("k")), press(KeyCode.up())], Help("up/k", "move up"))
+        self.down = Binding([press(KeyCode.from_string("j")), press(KeyCode.down())], Help("down/j", "move down"))
 
 # in update:
 if matches(event, keymap.up):

@@ -66,14 +66,14 @@ def test_navigation_clamps_at_both_ends() raises:
 def test_keys_move_pages() raises:
     var p = Paginator(items=25, per_page=10)
 
-    p.update(_key(KeyCode.right))
+    p.update(_key(KeyCode.right()))
     assert_equal(p.page, 1)
     p.update(_key(KeyCode.from_string("l")))
     assert_equal(p.page, 2)
     p.update(_key(KeyCode.from_string("l")))
     assert_equal(p.page, 2)
 
-    p.update(_key(KeyCode.left))
+    p.update(_key(KeyCode.left()))
     assert_equal(p.page, 1)
     p.update(_key(KeyCode.from_string("h")))
     assert_equal(p.page, 0)

@@ -21,7 +21,7 @@ The runtime owns the renderer. A model that cannot reach it cannot fork its
 frame-diffing state, which is the failure mode this shape is meant to prevent.
 """
 
-from std.sys import stdout
+from std.io import RawFileDescriptor
 from std.time import perf_counter_ns
 
 from termctl.event.event import Event
@@ -204,7 +204,7 @@ struct Runtime[P: Program, T: Selector]:
             Error: If the terminal cannot be opened for reading.
         """
         self.reader = EventReader[Self.T](selector^)
-        self.renderer = Renderer(stdout, Int(fps))
+        self.renderer = Renderer(RawFileDescriptor(1), Int(fps))
         self.frames = Ticker(fps)
         self.timers = List[Timer]()
         self.box = Mailbox[Int]()

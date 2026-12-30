@@ -79,7 +79,7 @@ struct Model(Program):
             Column("Language", 12),
             Column("Stars", 6),
         ]
-        self.table = Table(columns^, projects(), border=mog.Border.ROUNDED)
+        self.table = Table(columns^, projects(), border=mog.Border.rounded)
         self.table.border_style = mog.Style(Profile.ansi).foreground(mog.Color(8))
         self.table.styles.header = mog.Style(Profile.ansi).foreground(mog.Color(6))
         self.table.styles.selected = mog.Style(Profile.ansi).foreground(mog.Color(5)).reverse(True)

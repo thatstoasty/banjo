@@ -18,7 +18,7 @@ return bar.view(0.42)
 """
 
 import mog
-from mist.transform.ansi import string_width
+from mist.transform.unicode import string_width
 from banjo.constants import SMALL_BUFFER_SIZE
 
 

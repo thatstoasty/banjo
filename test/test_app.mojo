@@ -36,14 +36,14 @@ struct Phase(TrivialRegisterPassable):
     var value: UInt8
 
 
-@fieldwise_init
-struct Msg(ImplicitlyCopyable):
-    # Mirrors the elm sample's message and model on purpose. Mojo 1.1
-    # miscopied a `P.Msg` when `dispatch` copied one in generic code, and
-    # whether it did depended on the layout of both the message and the
-    # model: smaller shapes -- `KeyEvent` with just two other cases, say --
-    # came through intact. This shape crashed the old `dispatch` outright.
-    var value: Variant[KeyEvent, Quit, Step, Up, Spin, Loaded, Phase]
+union Msg(ImplicitlyCopyable):
+    case key(KeyEvent)
+    case quit(Quit)
+    case step(Step)
+    case up(Up)
+    case spin(Spin)
+    case loaded(Loaded)
+    case phase(Phase)
 
 
 struct Counter(Program):
@@ -78,14 +78,17 @@ struct Counter(Program):
 
     def update(mut self, msg: Msg) raises -> Optional[Msg]:
         self.updates += 1
-        if msg.value.isa[Quit]():
-            self.done = True
-        elif msg.value.isa[Step]():
-            self.steps += 1
-            if self.steps < 3:
-                return Msg(Step())
-        elif msg.value.isa[KeyEvent]():
-            return Msg(Quit())
+        match msg:
+            case .quit(_):
+                self.done = True
+            case .step(_):
+                self.steps += 1
+                if self.steps < 3:
+                    return Msg.step(Step())
+            case .key(_):
+                return Msg.quit(Quit())
+            case _:
+                pass
         return None
 
     def view(self) raises -> String:
@@ -97,21 +100,21 @@ struct Counter(Program):
 
 def test_dispatch_delivers_the_message() raises:
     var app = Counter()
-    dispatch(app, Msg(Quit()))
+    dispatch(app, Msg.quit(Quit()))
     assert_true(app.done)
     assert_equal(app.updates, 1)
 
 
 def test_dispatch_delivers_a_key_and_its_follow_up() raises:
     var app = Counter()
-    dispatch(app, Msg(KeyEvent(KeyCode.from_string("q"), KeyModifiers.NONE)))
+    dispatch(app, Msg.key(KeyEvent(KeyCode.from_string("q"), KeyModifiers.NONE)))
     assert_true(app.done)
     assert_equal(app.updates, 2)
 
 
 def test_dispatch_runs_follow_ups_to_completion() raises:
     var app = Counter()
-    dispatch(app, Msg(Step()))
+    dispatch(app, Msg.step(Step()))
     assert_equal(app.steps, 3)
     assert_equal(app.updates, 3)
 
