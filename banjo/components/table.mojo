@@ -16,7 +16,7 @@ return table.render(height=10, state=state)
 
 import mog
 from mist.transform import truncate
-from mist.transform.ansi import string_width
+from mist.transform.unicode import string_width
 
 from banjo.components.key import Binding, Help, matches, press
 from banjo.components.list import ListState
@@ -105,7 +105,7 @@ struct Table(Copyable):
     var border: Optional[mog.Border]
     """The box drawn around and between cells. None leaves the table unframed.
 
-    Any of `mog`'s borders works: `mog.ROUNDED_BORDER`, `mog.Border.NORMAL`,
+    Any of `mog`'s borders works: `mog.ROUNDED_BORDER`, `mog.Border.normal`,
     `mog.ASCII_BORDER` and so on. The characters are used the way `mog.Table`
     uses them, so a border looks the same drawn by either.
     """

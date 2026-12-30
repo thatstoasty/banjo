@@ -17,7 +17,7 @@ return input.view()
 """
 
 import mog
-from mist.transform.ansi import string_width
+from mist.transform.unicode import string_width
 
 from banjo.components.key import Binding, Help, matches, press
 from termctl.event.event import KeyCode, KeyEvent, KeyModifiers

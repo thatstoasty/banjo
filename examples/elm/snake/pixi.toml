@@ -1,6 +1,6 @@
 [workspace]
 authors = ["Mikhail Tavarez <miktavarez@gmail.com>"]
-channels = ["https://repo.prefix.dev/mojo-community", "conda-forge", "https://conda.modular.com/max"]
+channels = ["https://repo.prefix.dev/mojo-community", "conda-forge", "https://conda.modular.com/max", "https://forge.mojolang.org"]
 name = "snake"
 platforms = ["linux-64", "osx-arm64", "linux-aarch64"]
 version = "0.1.0"

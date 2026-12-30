@@ -100,8 +100,8 @@ comptime PANEL = mog.Style(
     Profile.ansi,
     width=66,
     padding=mog.Padding(1, 0),
-    alignment=mog.Alignment(Position.LEFT),
-    border=mog.Border.ROUNDED,
+    alignment=mog.Alignment(Position.left),
+    border=mog.Border.rounded,
 ).border_foreground(mog.Color(6))
 comptime TITLE = mog.Style(Profile.ansi, foreground=mog.Color(2))
 comptime ALERT = mog.Style(Profile.ansi, foreground=mog.Color(1))
@@ -177,7 +177,7 @@ struct Model(Program):
         self.board_style = mog.Style(
             Profile.ansi,
             foreground=mog.Color(7),
-            border=mog.Border.ROUNDED,
+            border=mog.Border.rounded,
         ).width(UInt(self.width * 2)).height(UInt(self.height))
 
     @staticmethod
@@ -389,7 +389,7 @@ struct Model(Program):
         if self.phase == Phase.START:
             return PANEL.render(
                 join_vertical(
-                    Position.LEFT,
+                    Position.left,
                     TITLE.render("Snake (Elm-style update/view in Mojo)"),
                     "\n",
                     HELP,
@@ -399,7 +399,7 @@ struct Model(Program):
             )
 
         var body = join_vertical(
-            Position.LEFT,
+            Position.left,
             TITLE.render("Snake"),
             String(
                 "Score: ",

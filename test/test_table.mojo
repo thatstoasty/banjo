@@ -81,7 +81,7 @@ def _bordered(border: mog.Border, rows: Int = 2, show_header: Bool = True) raise
 
 
 def test_border_frames_the_table() raises:
-    var lines = _bordered(mog.Border.NORMAL).render(5, TableState()).splitlines()
+    var lines = _bordered(mog.Border.normal).render(5, TableState()).splitlines()
     assert_equal(String(lines[0]), "┌──────┬────┐")
     assert_equal(String(lines[1]), "│Name  │Qty │")
     assert_equal(String(lines[2]), "├──────┼────┤")
@@ -91,7 +91,7 @@ def test_border_frames_the_table() raises:
 
 
 def test_border_without_a_header_has_no_middle_rule() raises:
-    var lines = _bordered(mog.Border.NORMAL, show_header=False).render(5, TableState()).splitlines()
+    var lines = _bordered(mog.Border.normal, show_header=False).render(5, TableState()).splitlines()
     assert_equal(len(lines), 4)
     assert_equal(String(lines[0]), "┌──────┬────┐")
     assert_equal(String(lines[1]), "│row0  │0   │")
@@ -102,7 +102,7 @@ def test_border_rules_are_not_counted_against_the_height() raises:
     # `height` is body rows, as it is without a border. The rules are extra,
     # the same way the heading already is.
     # top rule, heading, middle rule, three body rows, bottom rule.
-    var lines = _bordered(mog.Border.NORMAL, rows=10).render(3, TableState()).splitlines()
+    var lines = _bordered(mog.Border.normal, rows=10).render(3, TableState()).splitlines()
     assert_equal(len(lines), 7)
 
 
@@ -111,7 +111,7 @@ def test_border_skips_zero_width_columns() raises:
     var body = List[List[String]]()
     var cells: List[String] = [String("x"), String("y")]
     body.append(cells^)
-    var t = Table(columns^, body^, border=mog.Border.NORMAL)
+    var t = Table(columns^, body^, border=mog.Border.normal)
 
     var lines = t.render(5, TableState()).splitlines()
     assert_equal(String(lines[0]), "┌───┐")
@@ -127,7 +127,7 @@ def test_a_selected_row_is_styled_across_the_separators() raises:
     var body = List[List[String]]()
     var cells: List[String] = [String("x"), String("y")]
     body.append(cells^)
-    var t = Table(columns^, body^, show_header=False, border=mog.Border.NORMAL)
+    var t = Table(columns^, body^, show_header=False, border=mog.Border.normal)
     t.styles.selected = mog.Style(mog.Profile.ansi).reverse()
 
     var state = TableState()
@@ -137,7 +137,7 @@ def test_a_selected_row_is_styled_across_the_separators() raises:
 
 
 def test_border_style_wraps_the_rules() raises:
-    var t = _bordered(mog.Border.NORMAL, show_header=False)
+    var t = _bordered(mog.Border.normal, show_header=False)
     t.border_style = mog.Style(mog.Profile.ansi).foreground(mog.Color(5))
     var lines = t.render(5, TableState()).splitlines()
     assert_equal(String(lines[0]), "\x1b[35m┌──────┬────┐\x1b[0m")

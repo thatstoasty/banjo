@@ -23,7 +23,7 @@ collection and would be shadowed inside this module.
 """
 
 import mog
-from mist.transform.ansi import string_width
+from mist.transform.unicode import string_width
 
 from banjo.constants import SMALL_BUFFER_SIZE
 from banjo.components.key import Binding, Help, matches, press

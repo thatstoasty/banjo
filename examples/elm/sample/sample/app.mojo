@@ -60,17 +60,17 @@ comptime LEFT = mog.Style(
     Profile.ansi,
     width=20,
     height=5,
-    border=mog.Border.ROUNDED,
+    border=mog.Border.rounded,
     padding=mog.Padding(1, 0),
 ).border_foreground(mog.Color(8))
-comptime RIGHT = LEFT.text_alignment(Position.CENTER)
+comptime RIGHT = LEFT.text_alignment(Position.center)
 comptime BORDER = mog.Style(
     Profile.ansi,
     width=50,
     height=5,
     padding=mog.Padding(1, 0),
-    alignment=mog.Alignment(Position.CENTER),
-    border=mog.Border.ROUNDED,
+    alignment=mog.Alignment(Position.center),
+    border=mog.Border.rounded,
 ).border_foreground(mog.Color(5))
 comptime OPTION = mog.Style(Profile.ansi, foreground=mog.Color(2))
 comptime SPIN_TIMER = 0
@@ -200,7 +200,7 @@ struct Model(Program):
             var cursor_b: String = "> " if self.index == 1 else "  "
             var lhs = LEFT.render("Options:" + "\n" + cursor_a + "1. Option A\n" + cursor_b + "2. Option B\n")
             var rhs = RIGHT.render(String("Last Key: ", self.last_key, "\n", self.session_view()))
-            return BORDER.render(mog.join_horizontal(Position.CENTER, lhs, rhs))
+            return BORDER.render(mog.join_horizontal(Position.center, lhs, rhs))
         elif self.state == State.END:
             var option = "Option A" if self.index == 0 else "Option B"
             return BORDER.render("You selected", OPTION.render(option), "\nPress Q to quit.")
